@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Vos</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #050005;
+            font-family: 'Arial', sans-serif;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+        }
+        .mensaje {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            color: #ffb7d5;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            pointer-events: none;
+            text-shadow: 0 0 10px #ff1493;
+        }
+    </style>
+</head>
+<body>
+    <div class="mensaje">Toca la pantalla para explotar mi amor</div>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const colors = ['#ff1493', '#ff69b4', '#ffb7d5', '#da70d6', '#ffffff'];
+
+        class Particle {
+            constructor(x, y, text, isExplosion = false) {
+                this.x = x;
+                this.y = y;
+                this.text = text;
+                this.isExplosion = isExplosion;
+                this.size = Math.random() * 15 + 15;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.speedY = isExplosion ? (Math.random() * 6 - 3) : (Math.random() * 2 + 1);
+                this.speedX = isExplosion ? (Math.random() * 6 - 3) : (Math.random() * 1 - 0.5);
+                this.opacity = 1;
+                this.life = isExplosion ? 1 : 1000; 
+            }
+
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.font = this.isExplosion ? '10px Arial' : `bold ${this.size}px Arial`;
+                ctx.fillText(this.text, this.x, this.y);
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.isExplosion) {
+                    this.opacity -= 0.02;
+                }
+                if (this.y > canvas.height + 50) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+        }
+
+        function createExplosion(x, y) {
+            for (let i = 0; i < 15; i++) {
+                particles.push(new Particle(x, y, '❤', true));
+            }
+        }
+
+        function init() {
+            const texts = ['TE AMO', 'TE AMO', '❤', 'IARA'];
+            for (let i = 0; i < 40; i++) {
+                particles.push(new Particle(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height,
+                    texts[Math.floor(Math.random() * texts.length)]
+                ));
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(5, 0, 5, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+                if (p.isExplosion && p.opacity <= 0) {
+                    particles.splice(index, 1);
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('mousedown', (e) => {
+            createExplosion(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('touchstart', (e) => {
+            createExplosion(e.touches[0].clientX, e.touches[0].clientY);
+        });
+
+        init();
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
